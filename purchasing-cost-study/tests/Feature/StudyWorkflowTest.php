@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Domain\StudyCost\StudyTemplate;
 use App\Models\Study;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
 
@@ -11,9 +12,15 @@ final class StudyWorkflowTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->actingAs(User::create(['name' => 'Purchasing', 'email' => 'buyer@example.test', 'role' => User::BUYER]));
+    }
+
     public function test_example_can_be_opened_previewed_updated_and_printed(): void
     {
-        $this->get('/')->assertOk();
+        $this->get('/studies')->assertOk();
         $this->post('/studies', ['template' => 'example'])->assertRedirect();
         $study = Study::firstOrFail();
         $this->get(route('studies.edit', $study))->assertOk()->assertSee('Part &amp; operasi', false);

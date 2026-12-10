@@ -12,7 +12,7 @@
 <header class="topbar">
     <div class="top-inner">
         <a class="brand" href="{{ route('studies.index') }}"><span class="monogram">SC</span> Summary Study Cost</a>
-        <span class="department">ENGINEERING &amp; PURCHASING</span>
+        <a class="department" href="{{ route('rfqs.index') }}">Kembali ke portal quotation →</a>
     </div>
 </header>
 <main class="container">@yield('content')</main>

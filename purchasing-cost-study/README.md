@@ -1,112 +1,53 @@
-# Summary Study Cost
+# Purchasing Study Cost
 
-Aplikasi Laravel 12 untuk membandingkan target engineering dengan quotation supplier, memilih pemenang per kelompok part, dan mencetak persetujuan biaya. Contoh **Renewal Dies MMKI 4L45W Batch 2** berisi data dari PDF yang dilampirkan.
+Aplikasi Laravel 12 untuk permintaan quotation tooling antara Purchasing dan supplier. Purchasing menerbitkan satu RFQ kepada beberapa supplier. Setiap supplier mengisi penawaran di akunnya. Total penawaran final tersedia pada halaman perbandingan RFQ. Modul Studi Biaya sebelumnya tersedia dari navigasi Purchasing.
 
-## Menjalankan di Laragon pada Windows
+## Menjalankan di Laragon
 
-1. Ekstrak ZIP ke folder **C:\laragon\www**. Pastikan file **C:\laragon\www\summary-study-cost\artisan** tersedia.
-2. Pilih PHP 8.2 atau lebih baru yang kompatibel dengan Laravel 12, gunakan Composer 2, lalu buka Terminal Laragon atau PowerShell yang mengenali perintah **php** dan **composer**. Gunakan PHP 64-bit. Aktifkan **pdo_sqlite**, **mbstring**, **openssl**, **fileinfo**, **dom** dan **xml** pada PHP CLI. Composer memeriksa dependensi tambahan.
-3. Jalankan perintah di bawah. Instalasi pertama memerlukan internet untuk mengambil paket Composer.
+Gunakan PHP CLI 64-bit versi 8.2 atau lebih baru yang kompatibel dengan dependensi terkunci dan Composer 2. Aktifkan ekstensi yang diperiksa Composer, termasuk PDO SQLite, mbstring, fileinfo dan XML. Buka terminal Laragon atau PowerShell di direktori yang berisi file `artisan` dan `composer.json`. Pada hasil clone GitHub, aplikasi berada di subfolder `purchasing-cost-study`.
 
 ~~~powershell
-cd C:\laragon\www\summary-study-cost
 composer install
 composer setup
+php artisan purchasing:user
 php artisan serve
 ~~~
 
-Buka **http://127.0.0.1:8000**. Pilih **Buat salinan Batch 2** untuk membuka contoh lengkap atau isi judul pada **Buat studi baru**. Tombol contoh selalu membuat dokumen baru. Perintah **composer setup** membuat **.env**, mengisi kunci aplikasi bila masih kosong, membuat file SQLite, dan menjalankan migrasi. Perintah ini bisa diulang untuk instalasi yang sama. Aset CSS dan JavaScript disajikan langsung oleh Laravel. Jika menggunakan virtual host Laragon, arahkan document root ke folder **public**.
+Buka **http://127.0.0.1:8000** dan masuk dengan email serta kata sandi yang dibuat melalui perintah ketiga. Pada instalasi yang sudah memiliki akun Purchasing, jalankan perintah pembuatan akun hanya ketika memerlukan akun tambahan. Perintah setup dapat diulang untuk menerapkan migrasi ke database yang sudah ada.
 
-Data tersimpan di **database/database.sqlite**. Setiap studi memiliki nomor revisi. Jika tab lain telah menyimpan revisi baru, aplikasi meminta pengguna menyelesaikan konflik sebelum mengganti data tersebut. Aplikasi disiapkan untuk penggunaan lokal di Laragon.
+## Alur quotation tooling
 
-## Mengisi dan mencetak studi
+1. Buka **Supplier**, daftarkan nama perusahaan dan email, lalu bagikan tautan aktivasi secara pribadi. Supplier menentukan kata sandinya sendiri. Tautan aktivasi berlaku tujuh hari dan bisa dibuat ulang untuk akun yang belum aktif.
+2. Pilih **Quotation → Buat RFQ**. Isi referensi unik, kurs IDR per 1 CNY, target respons bila diperlukan, dan supplier penerima. Periksa identitas part serta operasi. Tambah atau hapus part dan operasi sesuai kebutuhan, lalu pilih **Terbitkan ke supplier**. Spesifikasi dan kurs menjadi acuan bersama untuk semua penerima.
+3. Supplier membuka **Permintaan saya → Isi penawaran**. Part, material, thickness, process, homeline, status tooling, OP/ST, dan jenis tooling berasal dari Purchasing. Jumlah Dies/Jig/CF, tonnage, die height, kategori, dan kurs juga ditetapkan oleh Purchasing. Supplier cukup mengisi harga penawaran CNY per operasi. **Simpan draf** memungkinkan isian dilanjutkan pada perangkat lain.
+4. Setelah setiap operasi memiliki harga, pilih **Kirim penawaran final**. Nilai nol menyatakan operasi tanpa biaya. Harga kosong diizinkan pada draf. Target respons adalah tanggal rencana. Penawaran final dikunci, dan Purchasing dapat melihat rinciannya serta mencetaknya ke PDF.
+5. Buka RFQ di akun Purchasing untuk membandingkan total CNY dan IDR dari seluruh penawaran final. Detail harga pada draf hanya terlihat oleh pemiliknya.
 
-| Bagian | Isi yang dapat diubah |
+## Kesesuaian lembar Quotation Tooling
+
+| Bagian lembar | Penerapan |
 | --- | --- |
-| Part & operasi | Part number dan part name multibaris, gambar part, supplier pemenang, jumlah part number award, description, jenis operasi, target engineering, catatan target, quotation per supplier |
-| Keikutsertaan dan referensi | Status per pasangan part–supplier, referensi penawaran gabungan, anotasi atas dan bawah tabel |
-| Supplier | Nama, jenis quotation, tanggal, catatan, jumlah angka desimal untuk profit rekap |
-| Identitas studi | Judul, perusahaan, alamat footer, label anggaran engineering, ukuran kertas A3 atau A4 |
-| Catatan & persetujuan | Catatan tambahan, nama, jabatan, dan gambar tanda tangan untuk Prepared, Checked, Approved, dan Acknowledge |
+| Supplier Name dan Supplier Logo | Nama dari akun supplier. Purchasing dapat memasang logo opsional dari halaman RFQ sebelum penawaran final. |
+| No, NEW/COMMON/MODIFY, Part No., Part Name, Material Spec, Thickness | Part bernomor urut otomatis dengan satu atau beberapa operasi |
+| Process Name, Homeline, NEW DIES/MODIF/COMMON, OP/ST, Process Name tooling, TOOLING | Identitas dan spesifikasi tiap operasi |
+| Dies, Jig, CF, Tonnage, Die Height, Category | Ditentukan Purchasing dan ditampilkan sebagai informasi baca-saja untuk supplier |
+| Exchange Rate, Currency (CNY), IDR | Kurs per RFQ dan kalkulasi desimal di server |
+| TOTAL | Jumlah Dies/Jig/CF, harga CNY, dan hasil konversi IDR seluruh operasi |
 
-1. Pilih kelompok part di sisi kiri. Gunakan **+ Tambah part**, **+ Operasi**, dan tab **Supplier** untuk menambah struktur studi.
-2. Ketik nominal rupiah bulat, misalnya **120000000**, **120.000.000**, atau **Rp 120.000.000**. Biarkan kosong ketika supplier belum memberi harga. Isi **0** untuk penawaran bernilai nol.
-3. Untuk menempel dari Excel, gunakan urutan **Description → Target → harga setiap supplier**. Tempel mulai dari salah satu kolom tersebut. Blok Excel berisi harga, gap, dan persen juga dikenali bila ada penanda **%**. Gunakan sel harga untuk nilai supplier. Gap dan persentase dihitung ulang di server.
-4. Pada bagian **Keikutsertaan dan referensi supplier**, pilih **Menawar**, **Tidak ikut**, atau **Gabungan**. Untuk harga yang sudah mencakup part lain, masukkan referensi seperti **Gang AL18** pada part yang biayanya sudah tercakup. Status tidak ikut tampil abu-abu di laporan. Harga yang sebelumnya diisi tetap tersedia apabila supplier diaktifkan kembali.
-5. Pilih pemenang dan isi **Jumlah part number award** sesuai jumlah item renewal yang diberikan. Jumlah ini dapat berbeda dari jumlah baris pada kolom Part Number karena kolom tersebut juga dapat mencantumkan nomor assembly dan alias.
-6. Klik **Simpan studi** untuk menyimpan ke database. Perubahan yang sedang diketik juga dicadangkan sebagai draf di browser apabila penyimpanan browser tersedia. **Lihat lembar cetak** menyimpan perubahan sebelum membuka laporan. Gunakan **Cetak / Simpan PDF**, pilih ukuran kertas yang sama dengan studi, gunakan skala 100%, dan matikan header/footer tambahan dari browser.
+Harga CNY merupakan harga **per baris operasi**. IDR = harga CNY × kurs. Jumlah dies, jig, dan CF dijumlahkan secara terpisah. Total IDR dihitung dengan presisi penuh lalu ditampilkan dua desimal, sesuai spreadsheet. Harga kosong menghasilkan sel IDR kosong (ditampilkan sebagai tanda pisah).
 
-Foto part pada contoh berasal dari PDF. Kotak tanda tangan pada salinan baru disediakan untuk persetujuan dokumen tersebut.
+Formulir awal menyediakan empat operasi stamping dan satu CF. Untuk memasang data contoh part internal, tempatkan berkas `tooling-template.json` di `storage/app/private/`. Laravel membacanya saat formulir RFQ baru dibuka. Data referensi, kurs, part, dan operasi dapat diedit sebelum publikasi. Spreadsheet, akun, dan harga transaksi disimpan di lingkungan masing-masing. Tidak diperlukan unggahan Excel, SMTP, atau proses build Node.js.
 
-## Pencocokan dengan PDF Batch 2
+## Penggunaan oleh supplier eksternal
 
-Contoh berisi tujuh kelompok part, 28 operasi, dan enam supplier. Dua kelompok **BULKHEAD 2ND SEAT STRIKER RH/LH** ikut masuk rekap. Angka referensi untuk pemeriksaan setelah instalasi adalah sebagai berikut.
+Pasang aplikasi di server PHP yang dapat diakses supplier melalui HTTPS. Arahkan document root ke **public/**, tetapkan **APP_URL** sesuai domain, **APP_ENV=production**, **APP_DEBUG=false** dan **SESSION_SECURE_COOKIE=true**. Pastikan server dapat menulis ke **storage**, **bootstrap/cache**, dan lokasi database. Konfigurasikan origin publik sebelum membagikan tautan aktivasi. Simpan APP_KEY dan cadangan database secara privat. Alamat localhost pada Laragon digunakan untuk pengujian di komputer sendiri.
 
-| Rekap | Total |
-| --- | ---: |
-| Target engineering | Rp 8.324.867.205 |
-| GTI | Rp 6.655.060.000 |
-| YOSKA | Rp 905.000.000 |
-| SJM | Rp 11.421.000.000 |
-| OSI | Rp 9.653.480.000 |
-| TCF | Rp 1.707.335.000 |
-| Sasahara | Rp 13.712.979.000 |
-| Total award GTI + YOSKA | Rp 7.560.060.000 |
-| Cost saving | Rp 764.807.205 (9,2%) |
+## Struktur dan pengujian
 
-GTI mendapat empat kelompok dengan total enam part number. YOSKA mendapat tiga kelompok dengan total empat part number. Pada contoh, alokasi jumlah item per kelompok diisi berurutan **1, 2, 1, 1, 1, 2, 2** berdasarkan nomor detail dan catatan total award pada PDF. Angka per kelompok dapat diedit.
-
-### Aturan perhitungan
-
-- **Gap profit** dihitung sebagai target engineering dikurangi quotation. **Profit (%)** dihitung sebagai gap dibagi target, dikali 100. Nilai rupiah disimpan sebagai bilangan bulat, sementara pembulatan persentase dilakukan saat ditampilkan.
-- **Common AL18** merupakan keterangan target untuk proses bersama. **Gang AL18** merupakan referensi penawaran gabungan OSI. Anggaran part gabungan masuk basis perbandingan supplier tanpa menambah harga quotation lagi. Anotasi SJM **Rp295,000,000** dan **Rp0** pada kelompok kedua disimpan sebagai teks referensi dan dikecualikan dari penjumlahan operasi.
-- Untuk supplier yang belum mengisi semua proses reguler, rekap part menampilkan status **belum lengkap**. Subtotal quotation menjumlahkan harga yang sudah diisi. Basis profit penawaran parsial memakai target pada baris yang memiliki harga. Penghematan award hanya memperhitungkan kelompok ber-pemenang dengan penawaran lengkap.
-- Harga proses tambahan tanpa target masuk total biaya. Gap barisnya sebesar nilai negatif quotation, dan tampilan **−100%** mengikuti konvensi baris tambahan di PDF. Untuk pembagian biasa dengan target nol, persentase tampil sebagai tanda pisah.
-- Pada kelompok 5 untuk OSI, PDF mencantumkan profit **−3%** di baris PROFIT, tetapi total target **Rp 2.213.609.205** dan quotation **Rp 2.222.090.000** menghasilkan **−0,38%**. Aplikasi memakai hasil perhitungan tersebut untuk kedua baris rekap. Sel kosong yang dapat dihitung pada scan juga diisi menurut rumus.
-
-## Memindahkan draf dari HTML lama
-
-Jika sebelumnya mengisi file HTML di browser, buka file HTML lama di browser dan profil yang sama. Melalui Developer Tools → Console, jalankan potongan berikut untuk mengunduh salinan draf.
-
-~~~javascript
-const draft = localStorage.getItem('sl_quot_v1');
-if (draft) {
-    const url = URL.createObjectURL(new Blob([draft], {type: 'application/json'}));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'draf-study-cost.json';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-} else {
-    console.info('Draf tidak ditemukan pada browser atau lokasi file ini.');
-}
-~~~
-
-Buat studi kosong di Laravel. Buka **Identitas studi → Impor draf dari HTML lama** dan pilih JSON tersebut. Periksa jumlah part number award, tanggal, data tambahan, dan supplier pemenang sebelum menyimpan. Format lama memperkirakan jumlah award dari banyaknya baris part number.
-
-## Struktur kode
-
-| Lokasi | Tanggung jawab |
-| --- | --- |
-| app/Domain/StudyCost/StudyCalculator.php | Perhitungan per operasi, part, supplier, dan award |
-| app/Domain/StudyCost/Comparison.php | Objek perbandingan harga yang menyimpan target, quotation, dan kelengkapan, serta menghitung gap dan persen |
-| app/Domain/StudyCost/Display.php | Format rupiah, persentase, tanggal Indonesia, dan lokasi gambar untuk laporan |
-| app/Domain/StudyCost/StudyTemplate.php | Pembuatan studi kosong atau salinan contoh |
-| app/Models/Study.php | Model Eloquent untuk satu dokumen studi beserta revisinya |
-| app/Http/Requests/StudyRequest.php dan app/Rules/WorksheetImage.php | Validasi struktur, referensi supplier, angka, tanggal, dan gambar |
-| app/Http/Controllers/StudyController.php | Daftar, buat, edit, pratinjau, simpan, dan cetak |
-| resources/views | Markup Blade untuk daftar studi, komponen formulir, dan laporan |
-| public/css | Stylesheet aplikasi dan stylesheet cetak |
-| public/js | Kelas editor dan worksheet, pembaca draf lama, serta penyesuaian ukuran cetak |
-| database/templates/batch-2.json | Data referensi Batch 2 yang dapat diperiksa per operasi |
-| tests | Pengujian angka acuan, penawaran kosong/nol, alur simpan, cetak, dan konflik revisi |
-
-Satu worksheet tersimpan sebagai satu dokumen JSON di SQLite. Nomor supplier internal menjaga relasi harga saat nama supplier diubah. Judul, nomor revisi, dan waktu penyimpanan tersedia sebagai kolom tersendiri. Penyimpanan dengan pemeriksaan revisi mengganti dokumen dalam satu operasi database.
-
-## Pengujian setelah instalasi
+Controller menangani alur HTTP, Form Request memvalidasi masukan, model Eloquent menyimpan RFQ dan penawaran, dan `app/Domain/Tooling/ToolingTotals.php` menghitung nominal. Markup Blade ada di `resources/views/tooling`, styling di `public/css/tooling.css`, dan interaksi formulir di `public/js/tooling.js`. Nomor revisi pada penawaran mencegah perubahan tab lama menimpa draf yang lebih baru.
 
 ~~~powershell
 composer test
 ~~~
 
-PHPUnit menggunakan SQLite dalam memori. Pengujian mencakup enam subtotal supplier, total target dan award pada PDF, proses tambahan, gang/common, penyimpanan studi kosong dan studi contoh, validasi referensi, rendering laporan, dan penolakan penulisan dari revisi lama.
+Petunjuk editor dan perhitungan modul **Studi Biaya** tersedia di [panduan modul](STUDI-BIAYA.md).
