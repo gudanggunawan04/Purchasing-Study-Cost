@@ -19,7 +19,7 @@ Buka **http://127.0.0.1:8000** dan masuk dengan email serta kata sandi yang dibu
 
 1. Buka **Supplier**, daftarkan nama perusahaan dan email, lalu bagikan tautan aktivasi secara pribadi. Supplier menentukan kata sandinya sendiri. Tautan aktivasi berlaku tujuh hari dan bisa dibuat ulang untuk akun yang belum aktif.
 2. Pilih **Quotation → Buat RFQ**. Isi referensi unik, kurs IDR per 1 CNY, target respons bila diperlukan, dan supplier penerima. Periksa identitas part serta operasi. Tambah atau hapus part dan operasi sesuai kebutuhan, lalu pilih **Terbitkan ke supplier**. Spesifikasi dan kurs menjadi acuan bersama untuk semua penerima.
-3. Supplier membuka **Permintaan saya → Isi penawaran**. Part, material, thickness, process, homeline, status tooling, OP/ST, dan jenis tooling berasal dari Purchasing. Supplier dapat mengisi logo, jumlah Dies/Jig/CF, tonnage, die height, kategori, serta harga CNY setiap operasi. **Simpan draf** memungkinkan isian dilanjutkan pada perangkat lain.
+3. Supplier membuka **Permintaan saya → Isi penawaran**. Part, material, thickness, process, homeline, status tooling, OP/ST, dan jenis tooling berasal dari Purchasing. Jumlah Dies/Jig/CF, tonnage, die height, kategori, dan kurs juga ditetapkan oleh Purchasing. Supplier cukup mengisi harga penawaran CNY per operasi. **Simpan draf** memungkinkan isian dilanjutkan pada perangkat lain.
 4. Setelah setiap operasi memiliki harga, pilih **Kirim penawaran final**. Nilai nol menyatakan operasi tanpa biaya. Harga kosong diizinkan pada draf. Target respons adalah tanggal rencana. Penawaran final dikunci, dan Purchasing dapat melihat rinciannya serta mencetaknya ke PDF.
 5. Buka RFQ di akun Purchasing untuk membandingkan total CNY dan IDR dari seluruh penawaran final. Detail harga pada draf hanya terlihat oleh pemiliknya.
 
@@ -27,10 +27,10 @@ Buka **http://127.0.0.1:8000** dan masuk dengan email serta kata sandi yang dibu
 
 | Bagian lembar | Penerapan |
 | --- | --- |
-| Supplier Name dan Supplier Logo | Nama dari akun supplier dan logo opsional per penawaran |
+| Supplier Name dan Supplier Logo | Nama dari akun supplier. Purchasing dapat memasang logo opsional dari halaman RFQ sebelum penawaran final. |
 | No, NEW/COMMON/MODIFY, Part No., Part Name, Material Spec, Thickness | Part bernomor urut otomatis dengan satu atau beberapa operasi |
 | Process Name, Homeline, NEW DIES/MODIF/COMMON, OP/ST, Process Name tooling, TOOLING | Identitas dan spesifikasi tiap operasi |
-| Dies, Jig, CF, Tonnage, Die Height, Category | Acuan dari Purchasing dan isian konfirmasi supplier |
+| Dies, Jig, CF, Tonnage, Die Height, Category | Ditentukan Purchasing dan ditampilkan sebagai informasi baca-saja untuk supplier |
 | Exchange Rate, Currency (CNY), IDR | Kurs per RFQ dan kalkulasi desimal di server |
 | TOTAL | Jumlah Dies/Jig/CF, harga CNY, dan hasil konversi IDR seluruh operasi |
 

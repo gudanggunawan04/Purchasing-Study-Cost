@@ -10,6 +10,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Http\UploadedFile;
 
 final class ToolingPortalTest extends TestCase
 {
@@ -67,8 +68,17 @@ final class ToolingPortalTest extends TestCase
         $this->actingAs($other)->get($url)->assertNotFound();
         $this->put($url, [])->assertForbidden();
         $this->actingAs($supplier)->get('/permintaan')->assertSee('RFQ-TEST')->assertDontSee('Gauges');
-        $this->get($url)->assertOk()->assertSee('0,00')->assertSee('Simpan draf');
-        $payload = ['revision' => 0, 'action' => 'draft', 'lines' => [['price' => null, 'dies' => 2], ['price' => '0.00', 'cf' => 1]]];
+        $this->get($url)->assertOk()->assertSee('0,00')->assertSee('Simpan draf')
+            ->assertSee('name="lines[0][price]"', false)->assertDontSee('[dies]"', false)
+            ->assertDontSee('name="logo"', false);
+        $logoUrl = route('offers.logo', $offer);
+        $this->put($logoUrl, ['remove_logo' => '1'])->assertForbidden();
+        $payload = ['revision' => 0, 'action' => 'draft', 'lines' => [['price' => null], ['price' => '0.00']]];
+        $withQuantity = $payload;
+        $withQuantity['lines'][0]['dies'] = 99;
+        $this->put($url, $withQuantity)->assertSessionHasErrors('lines.0');
+        $this->put($url, $payload + ['remove_logo' => '1'])->assertSessionHasErrors('remove_logo');
+        self::assertSame(0, $offer->fresh()->revision);
         $this->put($url, $payload)->assertSessionHasNoErrors()->assertRedirect($url);
         self::assertNull($offer->fresh()->lines[0]['price']);
         self::assertSame('0.00', $offer->fresh()->lines[1]['price']);
@@ -82,7 +92,36 @@ final class ToolingPortalTest extends TestCase
         $payload['revision']++;
         $this->put($url, $payload)->assertConflict();
         $this->actingAs($buyer)->get(route('rfqs.show', $rfq))->assertOk()->assertSee('272.721,10');
-        $this->get($url)->assertOk()->assertSee('Cetak / Simpan PDF');
+        $this->get($url)->assertOk()->assertSee('Cetak / Simpan PDF')->assertSee('data-total="dies">4</b>', false);
+        $this->put($logoUrl, ['remove_logo' => '1'])->assertSessionHasErrors('logo');
+    }
+
+    public function test_existing_drafts_use_purchasing_requirements_and_final_quotations_keep_their_history(): void
+    {
+        $buyer = $this->account('Buyer', User::BUYER);
+        $supplier = $this->account('Press');
+        $operation = ['process' => 'STAMPING', 'condition' => 'NEW', 'detail' => 'DRAW',
+            'tool' => 'DIE', 'dies' => 3, 'category' => 'Purchasing spec'];
+        $part = ['kind' => 'NEW PART', 'number' => '001', 'name' => 'Panel', 'operations' => [$operation]];
+        $rfq = ToolingRequest::create(['reference' => 'RFQ-A', 'exchange_rate' => '2.50',
+            'parts' => [$part], 'created_by' => $buyer->id]);
+        $offer = $rfq->offers()->create(['supplier_id' => $supplier->id]);
+        $this->actingAs($buyer);
+        $logo = UploadedFile::fake()->createWithContent('mark.png', base64_decode(
+            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aXccAAAAASUVORK5CYII='
+        ));
+        $this->put(route('offers.logo', $offer), ['logo' => $logo])->assertSessionHasNoErrors()->assertRedirect();
+        self::assertStringStartsWith('data:image/png;base64,', $offer->fresh()->logo);
+
+        $offer->lines = [['price' => '8.00', 'dies' => 7, 'category' => 'Earlier spec']];
+        $offer->save();
+        $this->actingAs($supplier)->get(route('offers.show', $offer))->assertOk()
+            ->assertSee('Purchasing spec')->assertDontSee('Earlier spec')->assertSee('value="8.00"', false)
+            ->assertSee('data-total="dies">3</b>', false)->assertDontSee('type="file"', false);
+        $offer->submitted_at = now();
+        $offer->save();
+        $this->actingAs($buyer)->get(route('offers.show', $offer))->assertOk()
+            ->assertSee('Earlier spec')->assertSee('data-total="dies">7</b>', false)->assertSee('20,00');
     }
 
     public function test_total_rounds_after_summing_and_never_multiplies_by_tool_count(): void

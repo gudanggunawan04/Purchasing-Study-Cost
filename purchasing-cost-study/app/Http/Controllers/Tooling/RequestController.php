@@ -49,10 +49,11 @@ final class RequestController
     public function show(ToolingRequest $rfq): View
     {
         $rfq->load('offers.supplier');
+        $operations = $rfq->operations();
         $totals = [];
         foreach ($rfq->offers as $offer) {
             if ($offer->submitted_at) {
-                $totals[$offer->id] = new ToolingTotals($offer->lines, $rfq->exchange_rate);
+                $totals[$offer->id] = new ToolingTotals($offer->worksheet($operations), $rfq->exchange_rate);
             }
         }
 

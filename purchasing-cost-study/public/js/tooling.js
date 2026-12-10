@@ -74,19 +74,13 @@ class OfferSheet {
 
     refresh() {
         let cny = 0n;
-        const quantities = {dies: 0, jig: 0, cf: 0};
         this.rows.forEach(row => {
             const price = this.cents(row.querySelector('[data-key="price"]').value);
             row.querySelector('[data-idr]').textContent = price === null ? '—' : this.display((price * this.rate + 50n) / 100n);
             cny += price ?? 0n;
-            Object.keys(quantities).forEach(key => {
-                quantities[key] += Number(row.querySelector('[data-key="' + key + '"]').value) || 0;
-            });
         });
-        const totals = {...quantities, cny: this.display(cny), idr: this.display((cny * this.rate + 50n) / 100n)};
-        Object.entries(totals).forEach(([key, value]) => {
-            this.form.querySelector('[data-total="' + key + '"]').textContent = value;
-        });
+        this.form.querySelector('[data-total="cny"]').textContent = this.display(cny);
+        this.form.querySelector('[data-total="idr"]').textContent = this.display((cny * this.rate + 50n) / 100n);
     }
 }
 

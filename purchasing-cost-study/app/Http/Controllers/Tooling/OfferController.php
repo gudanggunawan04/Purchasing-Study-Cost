@@ -24,11 +24,31 @@ final class OfferController
         $buyer = $request->user()->isBuyer();
         abort_unless($buyer ? $offer->submitted_at !== null : $offer->supplier_id === $request->user()->id, 404);
         $rfq = $offer->rfq;
-        $lines = $offer->worksheet();
+        $lines = $offer->worksheet($rfq->operations());
         $totals = new ToolingTotals($lines, $rfq->exchange_rate);
         $editable = !$buyer && !$offer->submitted_at;
 
         return view('tooling.offer', compact('offer', 'rfq', 'lines', 'totals', 'editable'));
+    }
+
+    public function updateLogo(Request $request, ToolingOffer $offer): RedirectResponse
+    {
+        $request->validate([
+            'remove_logo' => 'nullable|boolean',
+            'logo' => 'required_unless:remove_logo,1|nullable|image|mimes:png,jpg,jpeg|max:512|dimensions:max_width=2000,max_height=2000',
+        ]);
+        $logo = null;
+        if (!$request->boolean('remove_logo')) {
+            $file = $request->file('logo');
+            $logo = 'data:'.$file->getMimeType().';base64,'.base64_encode($file->get());
+        }
+        $updated = ToolingOffer::whereKey($offer->id)->whereNull('submitted_at')->update(['logo' => $logo]);
+        if (!$updated && $offer->fresh()?->submitted_at) {
+            return to_route('rfqs.show', $offer->tooling_request_id)
+                ->withErrors(['logo' => 'Penawaran sudah final. Logo terkunci.']);
+        }
+
+        return to_route('rfqs.show', $offer->tooling_request_id)->with('success', 'Logo penawaran diperbarui.');
     }
 
     public function update(ToolingOfferForm $request, ToolingOffer $offer): RedirectResponse|Response
@@ -38,11 +58,6 @@ final class OfferController
         $version = (int) $input['revision'];
         $changes = ['lines' => json_encode($input['lines'], JSON_THROW_ON_ERROR),
             'revision' => $version + 1, 'submitted_at' => $final ? now() : null];
-        if ($logo = $request->file('logo')) {
-            $changes['logo'] = 'data:'.$logo->getMimeType().';base64,'.base64_encode($logo->get());
-        } elseif ($request->boolean('remove_logo')) {
-            $changes['logo'] = null;
-        }
         $saved = ToolingOffer::whereKey($offer->id)->where('supplier_id', $request->user()->id)
             ->whereNull('submitted_at')->where('revision', $version)->update($changes);
         if (!$saved) {

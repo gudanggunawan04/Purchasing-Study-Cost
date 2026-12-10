@@ -25,6 +25,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/rfq/baru', [RequestController::class, 'create'])->name('rfqs.create');
         Route::post('/rfq', [RequestController::class, 'store'])->name('rfqs.store');
         Route::get('/rfq/{rfq}', [RequestController::class, 'show'])->name('rfqs.show');
+        Route::put('/penawaran/{offer}/logo', [OfferController::class, 'updateLogo'])->name('offers.logo');
         Route::get('/supplier', [SupplierController::class, 'index'])->name('suppliers.index');
         Route::post('/supplier', [SupplierController::class, 'store'])->name('suppliers.store');
         Route::post('/supplier/{supplier}/aktivasi', [SupplierController::class, 'renew'])->name('suppliers.renew');

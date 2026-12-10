@@ -25,16 +25,16 @@ final class ToolingOffer extends Model
         return $this->submitted_at ? 'Terkirim' : ($this->revision > 0 ? 'Draf' : 'Menunggu');
     }
 
-    public function worksheet(): array
+    public function worksheet(array $operations): array
     {
         $lines = [];
-        $savedLines = $this->lines ?? [];
-        foreach ($this->rfq->operations() as $index => $op) {
-            $lines[] = $savedLines[$index] ?? [
-                'dies' => $op['dies'] ?? null, 'jig' => $op['jig'] ?? null, 'cf' => $op['cf'] ?? null,
-                'tonnage' => $op['tonnage'] ?? null, 'height' => $op['height'] ?? null,
-                'category' => $op['category'] ?? null, 'price' => null,
-            ];
+        $saved = $this->lines ?? [];
+        foreach ($operations as $index => $operation) {
+            $response = $saved[$index] ?? [];
+            // Final offers from the earlier form retain their agreed specifications.
+            $line = $this->submitted_at ? array_replace($operation, $response) : $operation;
+            $line['price'] = $response['price'] ?? null;
+            $lines[] = $line;
         }
 
         return $lines;

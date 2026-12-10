@@ -10,7 +10,18 @@
     @if(isset($totals[$offer->id]))
         <td class="num">{{ \App\Domain\Tooling\ToolingTotals::display($totals[$offer->id]->cny) }}</td><td class="num">{{ \App\Domain\Tooling\ToolingTotals::display($totals[$offer->id]->idr) }}</td>
         <td><a class="inline-link" href="{{ route('offers.show',$offer) }}">Rincian →</a></td>
-    @else<td class="num">—</td><td class="num">—</td><td></td>@endif
+    @else
+        <td class="num">—</td><td class="num">—</td>
+        <td><details><summary>Logo supplier</summary>
+            <form method="post" action="{{ route('offers.logo',$offer) }}" enctype="multipart/form-data" class="stack">
+                @csrf @method('PUT')
+                @if($offer->logo)<img class="logo" src="{{ $offer->logo }}" alt="Logo {{ $offer->supplier->name }}">@endif
+                <label>Logo {{ $offer->supplier->name }}<input type="file" name="logo" accept="image/png,image/jpeg"><small>JPG atau PNG, maksimal 512 KB dan 2.000 × 2.000 piksel.</small></label>
+                <button>Simpan logo</button>
+                @if($offer->logo)<button name="remove_logo" value="1">Hapus logo</button>@endif
+            </form>
+        </details></td>
+    @endif
 </tr>@endforeach</tbody></table></div></section>
 @foreach($rfq->parts as $pi=>$part)<section class="panel">
     @include('tooling.partials.part-heading')

@@ -18,7 +18,7 @@
 body { margin: 0; }
 .wrap { width: min(1380px, 92%); margin-inline: auto; }
 .mast { background: var(--deep); color: white; }
-.mast-inner, .brand, .menu, .account, .page-head, .section-head, .line-title, .actions, .copy, .logo-field, .supplier-row, .part-heading, .byline {
+.mast-inner, .brand, .menu, .account, .page-head, .section-head, .line-title, .actions, .copy, .supplier-row, .part-heading, .byline {
     display: flex; align-items: center; gap: 1rem;
 }
 .mast-inner { min-height: 70px; gap: 3rem; }
@@ -39,7 +39,7 @@ h3 { font-size: 1.18rem; }
 .page-head, .section-head, .line-title, .supplier-row, .part-heading { justify-content: space-between; }
 .page-head { margin: .35rem 0 2rem; flex-wrap: wrap; }
 .section-head { margin-bottom: 1.35rem; }
-.section-head h2, .line-title strong, .logo-field h2, .part-heading h2 { margin-bottom: 0; }
+.section-head h2, .line-title strong, .part-heading h2 { margin-bottom: 0; }
 a { color: #215b48; }
 button, .button {
     border: 1px solid #b7c5b9; background: white; border-radius: 6px; padding: .62rem 1rem;
@@ -106,15 +106,12 @@ fieldset { margin: 1.4rem 0 0; padding: .6rem 0 0; border: 0; }
 .actions { justify-content: space-between; flex-wrap: wrap; }
 .actions.end { justify-content: flex-end; }
 .byline { color: var(--sub); margin: .85rem 0 0; flex-wrap: wrap; }
-.logo-field { justify-content: space-between; flex-wrap: wrap; }
-.logo-field input[type=file] { max-width: 330px; }
 .logo { width: auto; max-width: 150px; max-height: 70px; object-fit: contain; }
 .part-heading { margin-bottom: 1.3rem; align-items: flex-start; flex-wrap: wrap; }
 .part-heading dl { display: flex; flex-wrap: wrap; gap: 1.75rem; margin-bottom: 0; }
 .operation-label { min-width: 155px; }
 .quote-table input { padding: .4rem; min-width: 54px; font-size: .86rem; }
 .quote-table input[data-key=price] { min-width: 95px; }
-.quote-table input[data-key=category] { min-width: 78px; }
 .quote-table .converted { min-width: 110px; font-weight: 630; }
 .summary { display: flex; align-items: center; flex-wrap: wrap; gap: 2rem; background: var(--green); border-radius: 12px; padding: 1.65rem; color: white; }
 .summary .kicker, .summary small { color: #c7dbbf; }
